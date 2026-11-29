@@ -1,1 +1,90 @@
-<p>register works!</p>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i class="pi pi-user-plus"></i>
+      </div>
+      <h1 class="auth-title">Crear Cuenta</h1>
+      <p class="auth-subtitle">Registra un nuevo usuario para Gestión de Empleados</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="registrarUsuario()" class="auth-form" novalidate>
+      <!-- Campo Nombre -->
+      <div class="form-group">
+        <label for="name" class="form-label">Nombre completo</label>
+        <div class="input-icon-wrapper">
+          <i class="pi pi-user input-icon"></i>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Juan Pérez"
+            class="form-control"
+            [class.is-invalid]="name?.invalid && (name?.dirty || name?.touched)"
+            autocomplete="name"
+          />
+        </div>
+        <div *ngIf="name?.invalid && (name?.dirty || name?.touched)" class="error-message">
+          <small *ngIf="name?.errors?.['required']">El nombre es obligatorio.</small>
+          <small *ngIf="name?.errors?.['minlength']">El nombre debe tener al menos 2 caracteres.</small>
+        </div>
+      </div>
+
+      <!-- Campo Correo Electrónico -->
+      <div class="form-group">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <div class="input-icon-wrapper">
+          <i class="pi pi-envelope input-icon"></i>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="ejemplo@empresa.com"
+            class="form-control"
+            [class.is-invalid]="email?.invalid && (email?.dirty || email?.touched)"
+            autocomplete="email"
+          />
+        </div>
+        <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="error-message">
+          <small *ngIf="email?.errors?.['required']">El correo electrónico es obligatorio.</small>
+          <small *ngIf="email?.errors?.['email']">Ingrese un correo válido (ej: nombre&#64;dominio.com).</small>
+        </div>
+      </div>
+
+      <!-- Campo Contraseña -->
+      <div class="form-group">
+        <label for="password" class="form-label">Contraseña</label>
+        <div class="input-icon-wrapper">
+          <i class="pi pi-lock input-icon"></i>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            class="form-control"
+            [class.is-invalid]="password?.invalid && (password?.dirty || password?.touched)"
+            autocomplete="new-password"
+          />
+        </div>
+        <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="error-message">
+          <small *ngIf="password?.errors?.['required']">La contraseña es obligatoria.</small>
+          <small *ngIf="password?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres.</small>
+        </div>
+      </div>
+
+      <!-- Botón Registrarse -->
+      <button type="submit" class="btn-primary" [disabled]="cargando">
+        <span *ngIf="!cargando">Registrar Cuenta</span>
+        <span *ngIf="cargando" class="btn-loading">
+          <i class="pi pi-spin pi-spinner"></i> Registrando...
+        </span>
+      </button>
+
+      <!-- Enlace Volver a Login -->
+      <div class="auth-footer-link">
+        <span>¿Ya tienes una cuenta?</span>
+        <a routerLink="/login" class="link-login">Inicia sesión</a>
+      </div>
+    </form>
+  </div>
+</div>
