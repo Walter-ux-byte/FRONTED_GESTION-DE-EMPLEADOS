@@ -3,8 +3,10 @@ import { RouterModule, Routes } from '@angular/router';
 import { PerfilComponent } from './components/perfil/perfil.component';
 import { AppLayoutComponent } from './layout/app.layout.component';
 import { DepartamentoComponent } from './departamento/departamento.component';
-import { CategoriaComponent } from './inventario/components/categoria/categoria.component';
-import { ProductoComponent } from './inventario/components/producto/producto.component';
+import { EmpleadoComponent } from './empleado/empleado.component';
+import { CargoComponent } from './cargo/cargo.component';
+import { UsuarioComponent } from './usuario/usuario.component';
+import { RoleComponent } from './role/role.component';
 
 const routes: Routes = [
   {
@@ -12,30 +14,37 @@ const routes: Routes = [
     component: AppLayoutComponent,
     children: [
       {
+        path: "",
+        redirectTo: "empleado",
+        pathMatch: "full"
+      },
+      {
         path: "perfil",
         component: PerfilComponent
       },
       {
-        path: "categoria",
-        component: CategoriaComponent
+        path: "empleado",
+        component: EmpleadoComponent
       },
       {
         path: "departamento",
         component: DepartamentoComponent
       },
       {
-        path: "empleado",
-        component: ProductoComponent
+        path: "cargo",
+        component: CargoComponent
       },
       {
-        path: "producto",
-        redirectTo: "empleado",
-        pathMatch: "full"
+        path: "usuario",
+        component: UsuarioComponent
       },
       {
-        path: "persona",
-        redirectTo: "empleado",
-        pathMatch: "full"
+        path: "role",
+        component: RoleComponent
+      },
+      {
+        path: "**",
+        redirectTo: "empleado"
       }
     ]
   }

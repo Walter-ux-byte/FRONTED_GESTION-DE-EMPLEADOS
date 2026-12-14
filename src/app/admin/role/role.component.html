@@ -1,0 +1,136 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-3">
+        <h2 class="m-0 text-900 font-bold">Gestión de Roles</h2>
+      </div>
+
+      <p-toolbar styleClass="mb-4">
+        <ng-template pTemplate="left">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Nuevo Rol"
+            icon="pi pi-plus"
+            class="p-button-success"
+            (click)="openNew()"
+          ></button>
+        </ng-template>
+      </p-toolbar>
+
+      @if (error) {
+        <p class="p-error mb-3" role="alert">{{ error }}</p>
+      }
+
+      <p-table
+        [value]="roles"
+        [loading]="loading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} roles"
+        [showCurrentPageReport]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 10%">ID</th>
+            <th style="width: 30%">Nombre del Rol</th>
+            <th style="width: 42%">Detalle</th>
+            <th style="width: 18%; text-align: center;">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-role>
+          <tr>
+            <td>{{ role.id }}</td>
+            <td>{{ role.nombre }}</td>
+            <td>{{ role.detalle || '-' }}</td>
+            <td style="text-align: center;">
+              <div class="flex justify-content-center gap-2">
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-pencil"
+                  class="p-button-rounded p-button-success"
+                  pTooltip="Editar rol"
+                  tooltipPosition="top"
+                  (click)="editar(role)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-rounded p-button-warning"
+                  pTooltip="Eliminar rol"
+                  tooltipPosition="top"
+                  (click)="eliminar(role)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="text-center p-4">
+              <i class="pi pi-info-circle mr-2 text-primary"></i>
+              No hay roles registrados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <p-dialog
+        [(visible)]="dialogVisible"
+        [style]="{ width: '450px' }"
+        [header]="roleId === null ? 'Nuevo Rol' : 'Editar Rol'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        class="p-fluid"
+      >
+        <form [formGroup]="roleForm" class="p-fluid pt-3">
+          <div class="field mb-3">
+            <label for="nombre" class="font-bold">Nombre *</label>
+            <input id="nombre" type="text" pInputText formControlName="nombre" placeholder="Ej: Administrador" />
+            @if (roleForm.get('nombre')?.invalid && roleForm.get('nombre')?.touched) {
+              <small class="p-error">El nombre del rol es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="detalle" class="font-bold">Detalle</label>
+            <input id="detalle" type="text" pInputText formControlName="detalle" placeholder="Descripción del rol" />
+          </div>
+        </form>
+
+        <ng-template pTemplate="footer">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="cancelar()"
+          ></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            [label]="roleId === null ? 'Guardar' : 'Actualizar'"
+            icon="pi pi-check"
+            class="p-button-text"
+            [disabled]="guardando"
+            (click)="guardar()"
+          ></button>
+        </ng-template>
+      </p-dialog>
+    </div>
+  </div>
+</div>

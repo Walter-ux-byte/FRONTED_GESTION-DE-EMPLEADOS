@@ -1,0 +1,155 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-3">
+        <h2 class="m-0 text-900 font-bold">Gestión de Usuarios</h2>
+      </div>
+
+      <p-toolbar styleClass="mb-4">
+        <ng-template pTemplate="left">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Nuevo Usuario"
+            icon="pi pi-plus"
+            class="p-button-success"
+            (click)="openNew()"
+          ></button>
+        </ng-template>
+      </p-toolbar>
+
+      @if (error) {
+        <p class="p-error mb-3" role="alert">{{ error }}</p>
+      }
+
+      <p-table
+        [value]="usuarios"
+        [loading]="loading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} usuarios"
+        [showCurrentPageReport]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 10%">ID</th>
+            <th style="width: 34%">Nombre</th>
+            <th style="width: 38%">Correo electrónico</th>
+            <th style="width: 18%; text-align: center;">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-usuario>
+          <tr>
+            <td>{{ usuario.id }}</td>
+            <td>{{ usuario.name }}</td>
+            <td>{{ usuario.email }}</td>
+            <td style="text-align: center;">
+              <div class="flex justify-content-center gap-2">
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-pencil"
+                  class="p-button-rounded p-button-success"
+                  pTooltip="Editar usuario"
+                  tooltipPosition="top"
+                  (click)="editar(usuario)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-rounded p-button-warning"
+                  pTooltip="Eliminar usuario"
+                  tooltipPosition="top"
+                  (click)="eliminar(usuario)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="text-center p-4">
+              <i class="pi pi-info-circle mr-2 text-primary"></i>
+              No hay usuarios registrados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <p-dialog
+        [(visible)]="dialogVisible"
+        [style]="{ width: '450px' }"
+        [header]="usuarioId === null ? 'Nuevo Usuario' : 'Editar Usuario'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        class="p-fluid"
+      >
+        <form [formGroup]="usuarioForm" class="p-fluid pt-3">
+          <div class="field mb-3">
+            <label for="name" class="font-bold">Nombre *</label>
+            <input id="name" type="text" pInputText formControlName="name" placeholder="Nombre completo" />
+            @if (usuarioForm.get('name')?.invalid && usuarioForm.get('name')?.touched) {
+              <small class="p-error">El nombre es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="email" class="font-bold">Correo electrónico *</label>
+            <input id="email" type="email" pInputText formControlName="email" placeholder="usuario@empresa.com" />
+            @if (usuarioForm.get('email')?.invalid && usuarioForm.get('email')?.touched) {
+              <small class="p-error">Ingrese un correo válido.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="password" class="font-bold">
+              Contraseña {{ usuarioId === null ? '*' : '(opcional)' }}
+            </label>
+            <input
+              id="password"
+              type="password"
+              pInputText
+              formControlName="password"
+              placeholder="Mínimo 6 caracteres"
+            />
+            @if (usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched) {
+              <small class="p-error">La contraseña debe tener al menos 6 caracteres.</small>
+            }
+          </div>
+        </form>
+
+        <ng-template pTemplate="footer">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="cancelar()"
+          ></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            [label]="usuarioId === null ? 'Guardar' : 'Actualizar'"
+            icon="pi pi-check"
+            class="p-button-text"
+            [disabled]="guardando"
+            (click)="guardar()"
+          ></button>
+        </ng-template>
+      </p-dialog>
+    </div>
+  </div>
+</div>

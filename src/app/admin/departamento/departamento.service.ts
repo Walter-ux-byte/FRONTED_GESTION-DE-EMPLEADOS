@@ -4,9 +4,9 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
 
 export interface Departamento {
-  id: number;
+  id?: number;
   nombreDepartamento: string;
-  ubicacion: string | null;
+  ubicacion?: string | null;
 }
 
 @Injectable({
@@ -18,5 +18,17 @@ export class DepartamentoService {
 
   listar(): Observable<Departamento[]> {
     return this.http.get<Departamento[]>(`${this.baseUrl}/departamento`);
+  }
+
+  guardar(registro: Partial<Departamento>): Observable<Departamento> {
+    return this.http.post<Departamento>(`${this.baseUrl}/departamento`, registro);
+  }
+
+  modificar(id: number, registro: Partial<Departamento>): Observable<Departamento> {
+    return this.http.patch<Departamento>(`${this.baseUrl}/departamento/${id}`, registro);
+  }
+
+  eliminar(id: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/departamento/${id}`);
   }
 }

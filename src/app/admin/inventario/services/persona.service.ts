@@ -9,12 +9,20 @@ export interface Persona {
   apellidos: string;
   mail?: string;
   email?: string;
+  imagen?: string | null;
   user?: {
     id?: number;
     name?: string;
     mail?: string;
     email?: string;
   };
+}
+
+export interface PaginatedPersonasResponse {
+  data: Persona[];
+  total: number;
+  page: number;
+  last_page: number;
 }
 
 @Injectable({
@@ -28,6 +36,18 @@ export class PersonaService {
   // Listar todos los empleados / personas
   funListar(): Observable<Persona[]> {
     return this.http.get<Persona[]>(`${this.baseUrl}/persona`);
+  }
+
+  // Listar empleados con paginación Lazy Load y búsqueda desde servidor
+  funListarPaginado(page = 1, limit = 10, q = ''): Observable<PaginatedPersonasResponse> {
+    return this.http.get<PaginatedPersonasResponse>(
+      `${this.baseUrl}/persona/back?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`
+    );
+  }
+
+  // Subir o actualizar imagen de perfil del empleado
+  actualizarImagen(formData: FormData, id: number): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/persona/${id}/actualizar-img`, formData);
   }
 
   // Buscar empleado por ID

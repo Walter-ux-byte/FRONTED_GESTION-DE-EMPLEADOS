@@ -1,0 +1,228 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-3">
+        <h2 class="m-0 text-900 font-bold">Gestión de Empleados</h2>
+      </div>
+
+      <p-toolbar styleClass="mb-4">
+        <ng-template pTemplate="left">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Nuevo Empleado"
+            icon="pi pi-plus"
+            class="p-button-success mr-2"
+            (click)="openNew()"
+          ></button>
+        </ng-template>
+      </p-toolbar>
+
+      @if (error) {
+        <p class="p-error mb-3" role="alert">{{ error }}</p>
+      }
+
+      <p-table
+        #dt
+        [value]="empleados"
+        [lazy]="true"
+        [loading]="loading"
+        [totalRecords]="totalRecords"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        (onLazyLoad)="loadEmpleados($event)"
+        [tableStyle]="{ 'min-width': '55rem' }"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} empleados"
+        [showCurrentPageReport]="true"
+      >
+        <ng-template pTemplate="caption">
+          <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
+            <span class="text-xl text-700 font-semibold">Listado de Empleados</span>
+            <span class="block mt-2 md:mt-0 p-input-icon-left">
+              <i class="pi pi-search"></i>
+              <input
+                pInputText
+                type="text"
+                [(ngModel)]="buscador"
+                (keyup)="buscar($event)"
+                placeholder="Buscar empleado (Enter)..."
+                class="w-full sm:w-auto"
+              />
+            </span>
+          </div>
+        </ng-template>
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 8%">ID</th>
+            <th style="width: 10%">Foto</th>
+            <th style="width: 22%">Nombres</th>
+            <th style="width: 22%">Apellidos</th>
+            <th style="width: 20%">Correo</th>
+            <th style="width: 18%; text-align: center;">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-empleado>
+          <tr>
+            <td>{{ empleado.id }}</td>
+            <td>
+              <img
+                [src]="getImagenUrl(empleado)"
+                [alt]="empleado.nombres"
+                width="42"
+                height="42"
+                class="border-circle object-cover"
+                (error)="onImageError($event)"
+              />
+            </td>
+            <td>{{ empleado.nombres }}</td>
+            <td>{{ empleado.apellidos }}</td>
+            <td>{{ empleado.mail || empleado.email || '-' }}</td>
+            <td style="text-align: center;">
+              <div class="flex justify-content-center gap-2">
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-image"
+                  class="p-button-rounded p-button-info"
+                  pTooltip="Actualizar imagen"
+                  tooltipPosition="top"
+                  (click)="openDialogImagen(empleado.id)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-pencil"
+                  class="p-button-rounded p-button-success"
+                  pTooltip="Editar empleado"
+                  tooltipPosition="top"
+                  (click)="editar(empleado)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-rounded p-button-warning"
+                  pTooltip="Eliminar empleado"
+                  tooltipPosition="top"
+                  (click)="eliminar(empleado)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-4">
+              <i class="pi pi-info-circle mr-2 text-primary"></i>
+              No hay empleados registrados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <!-- Modal Crear / Editar Empleado -->
+      <p-dialog
+        [(visible)]="empleadoDialog"
+        [style]="{ width: '450px' }"
+        [header]="empleadoId === null ? 'Nuevo Empleado' : 'Editar Empleado'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        class="p-fluid"
+      >
+        <form [formGroup]="empleadoForm" class="p-fluid pt-3">
+          <div class="field mb-3">
+            <label for="nombres" class="font-bold">Nombres *</label>
+            <input id="nombres" type="text" pInputText formControlName="nombres" placeholder="Ingrese nombres" />
+            @if (empleadoForm.get('nombres')?.invalid && empleadoForm.get('nombres')?.touched) {
+              <small class="p-error">El campo nombres es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="apellidos" class="font-bold">Apellidos *</label>
+            <input id="apellidos" type="text" pInputText formControlName="apellidos" placeholder="Ingrese apellidos" />
+            @if (empleadoForm.get('apellidos')?.invalid && empleadoForm.get('apellidos')?.touched) {
+              <small class="p-error">El campo apellidos es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="mail" class="font-bold">Correo electrónico</label>
+            <input id="mail" type="email" pInputText formControlName="mail" placeholder="correo@empresa.com" />
+            @if (empleadoForm.get('mail')?.invalid && empleadoForm.get('mail')?.touched) {
+              <small class="p-error">Ingrese un correo electrónico válido.</small>
+            }
+          </div>
+        </form>
+
+        <ng-template pTemplate="footer">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="cancelarEdicion()"
+          ></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            [label]="empleadoId === null ? 'Guardar' : 'Actualizar'"
+            icon="pi pi-check"
+            class="p-button-text"
+            [disabled]="guardando"
+            (click)="guardar()"
+          ></button>
+        </ng-template>
+      </p-dialog>
+
+      <!-- Modal Actualizar Imagen del Empleado -->
+      <p-dialog
+        header="Actualizar Imagen"
+        [(visible)]="visible"
+        [modal]="true"
+        [style]="{ width: '480px' }"
+        [draggable]="false"
+        [resizable]="false"
+      >
+        @if (empleadoSeleccionado) {
+          <div class="mb-3">
+            <p class="m-0 text-700">
+              <strong>ID:</strong> {{ empleadoSeleccionado.id }} —
+              <strong>Empleado:</strong> {{ empleadoSeleccionado.nombres }} {{ empleadoSeleccionado.apellidos }}
+            </p>
+          </div>
+        } @else if (empleado_id !== null) {
+          <div class="mb-3">
+            <p class="m-0 text-700"><strong>Empleado ID:</strong> {{ empleado_id }}</p>
+          </div>
+        }
+
+        <p-fileUpload
+          #fileUpload
+          [customUpload]="true"
+          (uploadHandler)="subirImagen($event)"
+          [multiple]="false"
+          accept="image/*"
+          [maxFileSize]="5000000"
+          chooseLabel="Seleccionar imagen"
+          uploadLabel="Subir"
+          cancelLabel="Cancelar"
+        ></p-fileUpload>
+      </p-dialog>
+    </div>
+  </div>
+</div>

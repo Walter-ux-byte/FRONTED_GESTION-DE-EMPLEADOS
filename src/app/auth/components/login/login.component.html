@@ -1,128 +1,86 @@
-<div class="auth-wrapper">
-  <div class="auth-card">
-    <div class="auth-header">
-      <div class="auth-logo">
-        <i class="pi pi-users"></i>
-      </div>
-      <h1 class="auth-title">Gestión de Empleados</h1>
-      <p class="auth-subtitle">Inicia sesión para acceder al panel de administración</p>
-    </div>
-
-    <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()" class="auth-form" novalidate>
-      <!-- Campo Correo Electrónico -->
-      <div class="form-group">
-        <label for="email" class="form-label">Usuario / Correo electrónico</label>
-        <div class="input-icon-wrapper">
-          <i class="pi pi-envelope input-icon"></i>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            placeholder="ejemplo@empresa.com"
-            class="form-control"
-            [class.is-invalid]="email?.invalid && (email?.dirty || email?.touched)"
-            autocomplete="email"
-          />
+<div class="surface-ground flex align-items-center justify-content-center min-h-screen min-w-screen overflow-hidden">
+  <div class="flex flex-column align-items-center justify-content-center">
+    <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%);">
+      <div class="w-full surface-card py-8 px-5 sm:px-8" style="border-radius: 53px">
+        <div class="text-center mb-5">
+          <img src="assets/demo/images/login/avatar.png" alt="Logo Gestión de Empleados" height="70" class="mb-3 block mx-auto" />
+          <div class="text-900 text-3xl font-medium mb-3">Gestión de Empleados</div>
+          <span class="text-600 font-medium">Inicia sesión para continuar</span>
         </div>
-        <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="error-message">
-          <small *ngIf="email?.errors?.['required']">El correo electrónico es obligatorio.</small>
-          <small *ngIf="email?.errors?.['email']">Ingrese un formato de correo válido (ej: nombre&#64;dominio.com).</small>
-        </div>
-      </div>
 
-      <!-- Campo Contraseña -->
-      <div class="form-group">
-        <label for="password" class="form-label">Contraseña</label>
-        <div class="input-icon-wrapper">
-          <i class="pi pi-lock input-icon"></i>
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            placeholder="••••••••"
-            class="form-control"
-            [class.is-invalid]="password?.invalid && (password?.dirty || password?.touched)"
-            autocomplete="current-password"
-          />
-        </div>
-        <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="error-message">
-          <small *ngIf="password?.errors?.['required']">La contraseña es obligatoria.</small>
-          <small *ngIf="password?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres.</small>
-        </div>
-      </div>
-
-      <!-- Checkbox Recuérdame y Enlace Olvidó Contraseña -->
-      <div class="form-row-between">
-        <label class="remember-label">
-          <input type="checkbox" formControlName="recuerdame" class="remember-checkbox" />
-          <span>Recuérdame</span>
-        </label>
-
-        <a (click)="abrirModalRecuperar()" class="link-forgot" role="button" tabindex="0">
-          ¿Olvidaste tu contraseña?
-        </a>
-      </div>
-
-      <!-- Botón de Ingreso -->
-      <button type="submit" class="btn-primary" [disabled]="cargando">
-        <span *ngIf="!cargando">Iniciar Sesión</span>
-        <span *ngIf="cargando" class="btn-loading">
-          <i class="pi pi-spin pi-spinner"></i> Ingresando...
-        </span>
-      </button>
-
-      <!-- Enlace Crear Cuenta -->
-      <div class="auth-footer-link">
-        <span>¿No tienes una cuenta?</span>
-        <a routerLink="/register" class="link-register">Crear cuenta / usuario</a>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal para Recuperar Contraseña -->
-<div class="modal-backdrop" *ngIf="mostrarModalRecuperar" (click)="cerrarModalRecuperar()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h3 class="modal-title">Recuperación de Contraseña</h3>
-      <button type="button" class="btn-close" (click)="cerrarModalRecuperar()">&times;</button>
-    </div>
-
-    <form [formGroup]="forgotForm" (ngSubmit)="solicitarRecuperacion()">
-      <div class="modal-body">
-        <p class="modal-instruction">
-          Ingresa el correo electrónico asociado a tu cuenta para enviarte un enlace de recuperación.
-        </p>
-
-        <div class="form-group">
-          <label for="forgotEmail" class="form-label">Correo electrónico</label>
-          <div class="input-icon-wrapper">
-            <i class="pi pi-envelope input-icon"></i>
+        <form [formGroup]="loginForm" (ngSubmit)="funIngresar()" novalidate>
+          <div class="mb-4">
+            <label for="email1" class="block text-900 text-xl font-medium mb-2">Correo electrónico</label>
             <input
-              id="forgotEmail"
+              id="email1"
               type="email"
-              formControlName="forgotEmail"
-              placeholder="correo@empresa.com"
-              class="form-control"
-              [class.is-invalid]="forgotEmail?.invalid && (forgotEmail?.dirty || forgotEmail?.touched)"
+              pInputText
+              formControlName="email"
+              placeholder="ejemplo@empresa.com"
+              class="w-full md:w-30rem p-3"
+              autocomplete="email"
             />
+            <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="mt-2">
+              <small class="p-error block" *ngIf="email?.errors?.['required']">El correo electrónico es obligatorio.</small>
+              <small class="p-error block" *ngIf="email?.errors?.['email']">Ingrese un formato de correo válido.</small>
+            </div>
           </div>
-          <div *ngIf="forgotEmail?.invalid && (forgotEmail?.dirty || forgotEmail?.touched)" class="error-message">
-            <small *ngIf="forgotEmail?.errors?.['required']">El correo es obligatorio.</small>
-            <small *ngIf="forgotEmail?.errors?.['email']">Ingrese un correo válido.</small>
-          </div>
-        </div>
-      </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" (click)="cerrarModalRecuperar()">
-          Cancelar
-        </button>
-        <button type="submit" class="btn-primary-sm" [disabled]="cargando">
-          <span *ngIf="!cargando">Enviar Solicitud</span>
-          <span *ngIf="cargando">Enviando...</span>
-        </button>
+          <div class="mb-4">
+            <label for="password1" class="block text-900 font-medium text-xl mb-2">Contraseña</label>
+            <p-password
+              inputId="password1"
+              formControlName="password"
+              placeholder="Contraseña"
+              [toggleMask]="true"
+              [feedback]="false"
+              styleClass="w-full"
+              inputStyleClass="w-full p-3 md:w-30rem"
+            ></p-password>
+            <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="mt-2">
+              <small class="p-error block" *ngIf="password?.errors?.['required']">La contraseña es obligatoria.</small>
+              <small class="p-error block" *ngIf="password?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres.</small>
+            </div>
+          </div>
+
+          <div class="flex align-items-center justify-content-between mb-5 gap-5">
+            <div class="flex align-items-center">
+              <p-checkbox
+                inputId="rememberme1"
+                formControlName="recuerdame"
+                [binary]="true"
+                styleClass="mr-2"
+              ></p-checkbox>
+              <label for="rememberme1" class="cursor-pointer">Recuérdame</label>
+            </div>
+            <a
+              routerLink="/forgot-password"
+              class="font-medium no-underline ml-2 text-right cursor-pointer"
+              style="color: var(--primary-color)"
+            >
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="{{ cargando ? 'Ingresando...' : 'Iniciar Sesión' }}"
+            icon="{{ cargando ? 'pi pi-spin pi-spinner' : 'pi pi-sign-in' }}"
+            class="w-full p-3 text-xl"
+            (click)="funIngresar()"
+            [disabled]="!loginForm.valid || cargando"
+          ></button>
+
+          <div class="text-center mt-4 text-600">
+            <span>¿No tienes una cuenta? </span>
+            <a routerLink="/register" class="font-medium no-underline" style="color: var(--primary-color)">
+              Crear cuenta / usuario
+            </a>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   </div>
 </div>

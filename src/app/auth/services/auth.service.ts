@@ -14,6 +14,12 @@ export interface RegisterUserData {
   password: string;
 }
 
+export interface ResetPasswordData {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -33,6 +39,10 @@ export class AuthService {
     return this.http.post<any>(`${this.baseUrl}/auth/forgot-password`, { email });
   }
 
+  resetPassword(data: ResetPasswordData): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/auth/reset-password`, data);
+  }
+
   // Compatibilidad con llamadas previas
   loginConNest(credenciales: LoginCredentials): Observable<any> {
     return this.login(credenciales);
@@ -42,23 +52,31 @@ export class AuthService {
     return this.register(datos);
   }
 
-  // Manejo de almacenamiento según el estado de "Recuérdame"
-  guardarToken(token: string, recuerdame: boolean): void {
-    if (recuerdame) {
-      localStorage.setItem('auth_token', token);
-      sessionStorage.removeItem('auth_token');
-    } else {
-      sessionStorage.setItem('auth_token', token);
-      localStorage.removeItem('auth_token');
+  // Almacenamiento dinámico del token JWT en localStorage
+  guardarToken(token: string, _recuerdame = true): void {
+    if (typeof window === 'undefined') {
+      return;
     }
+
+    this.cerrarSesion();
+    window.localStorage.setItem('acces_token', token);
   }
 
   obtenerToken(): string | null {
-    return localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
+    return window.localStorage.getItem('acces_token')
+      || window.sessionStorage.getItem('acces_token');
   }
 
   cerrarSesion(): void {
-    localStorage.removeItem('auth_token');
-    sessionStorage.removeItem('auth_token');
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.localStorage.removeItem('acces_token');
+    window.sessionStorage.removeItem('acces_token');
   }
 }

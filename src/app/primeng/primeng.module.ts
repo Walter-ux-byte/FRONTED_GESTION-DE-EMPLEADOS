@@ -7,6 +7,10 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToolbarModule } from 'primeng/toolbar';
 import { DropdownModule } from 'primeng/dropdown';
+import { FileUploadModule } from 'primeng/fileupload';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TooltipModule } from 'primeng/tooltip';
+import { RippleModule } from 'primeng/ripple';
 
 const PrimeNgModules = [
   ButtonModule,
@@ -15,7 +19,11 @@ const PrimeNgModules = [
   DialogModule,
   InputTextModule,
   ToolbarModule,
-  DropdownModule
+  DropdownModule,
+  FileUploadModule,
+  CheckboxModule,
+  TooltipModule,
+  RippleModule
 ];
 
 @NgModule({

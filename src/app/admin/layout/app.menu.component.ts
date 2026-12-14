@@ -15,35 +15,27 @@ export class AppMenuComponent implements OnInit {
     ngOnInit() {
         this.model = [
             {
-                label: 'Administracion',
+                label: 'ADMINISTRACIÓN',
                 items: [
-                    { label: 'Admin', icon: 'pi pi-fw pi-home', routerLink: ['/admin'] },
+                    { label: 'Inicio', icon: 'pi pi-fw pi-home', routerLink: ['/admin'] },
                     { label: 'Perfil', icon: 'pi pi-fw pi-user', routerLink: ['/admin/perfil'] }
                 ]
             },
             {
-                label: 'Gestión de Empleados',
+                label: 'GESTIÓN DE EMPLEADOS',
                 items: [
                     { label: 'Empleados', icon: 'pi pi-fw pi-users', routerLink: ['/admin/empleado'] },
-                    { label: 'Categoría', icon: 'pi pi-fw pi-id-card', routerLink: ['/admin/categoria'] },
-                    { label: 'Departamentos', icon: 'pi pi-fw pi-building', routerLink: ['/admin/departamento'] }
+                    { label: 'Departamentos', icon: 'pi pi-fw pi-building', routerLink: ['/admin/departamento'] },
+                    { label: 'Cargos', icon: 'pi pi-fw pi-briefcase', routerLink: ['/admin/cargo'] }
                 ]
             },
             {
-                label: 'Pedidos',
+                label: 'ROLES Y USUARIO',
                 items: [
-                    { label: 'Lista Pedidos', icon: 'pi pi-fw pi-eye', routerLink: ['/admin/pedido'], badge: 'NEW' },
-                    { label: 'Nuevo Pedidos', icon: 'pi pi-fw pi-eye', routerLink: ['/admin/pedido/nuevo'], badge: 'NEW' },
-                    { label: 'Clientes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/cliente'] }
+                    { label: 'Usuarios', icon: 'pi pi-fw pi-user-edit', routerLink: ['/admin/usuario'] },
+                    { label: 'Roles', icon: 'pi pi-fw pi-shield', routerLink: ['/admin/role'] }
                 ]
-            },
-            {
-                label: 'Roles y Usuario',
-                items: [
-                    { label: 'Usuarios', icon: 'pi pi-fw pi-users', routerLink: ['/utilities/icons'] },
-                    { label: 'Roles', icon: 'pi pi-fw pi-desktop', url: ['https://www.primefaces.org/primeflex/'], target: '_blank' }
-                ]
-            },
+            }
         ];
     }
 }

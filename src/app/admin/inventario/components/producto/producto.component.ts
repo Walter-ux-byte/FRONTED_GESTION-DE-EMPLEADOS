@@ -42,13 +42,7 @@ export class ProductoComponent implements OnInit {
     estado: new FormControl(true)
   });
 
-  constructor(private productoService: ProductoService) {
-    this.productoService.funListar2().subscribe(
-      (res: any) => {
-        this.productos = Array.isArray(res) ? res : (res?.data ?? []);
-      }
-    );
-  }
+  constructor(private productoService: ProductoService) {}
 
   ngOnInit(): void {
     this.getProductos();

@@ -1,6 +1,8 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { LayoutService } from "./service/app.layout.service";
+import { AuthService } from '../../auth/services/auth.service';
 
 @Component({
     selector: 'app-topbar',
@@ -16,5 +18,13 @@ export class AppTopBarComponent {
 
     @ViewChild('topbarmenu') menu!: ElementRef;
 
+    private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
+
     constructor(public layoutService: LayoutService) { }
+
+    salir(): void {
+        this.authService.cerrarSesion();
+        this.router.navigate(['/auth/login']);
+    }
 }

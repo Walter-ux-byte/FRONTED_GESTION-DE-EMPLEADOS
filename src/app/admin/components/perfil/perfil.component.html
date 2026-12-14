@@ -1,3 +1,48 @@
-<div class="card">
-    <h1>Mi Perfil</h1>
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex align-items-center gap-4 mb-4">
+        <img src="assets/demo/images/login/avatar.png" alt="Perfil" height="64" class="border-circle" />
+        <div>
+          <h2 class="m-0 text-900 font-bold">Mi Perfil</h2>
+          <span class="text-600">Sistema de Gestión de Empleados</span>
+        </div>
+      </div>
+
+      <div class="grid mt-3">
+        <div class="col-12 md:col-6">
+          <div class="surface-ground p-4 border-round">
+            <div class="text-500 font-medium mb-2">ID de Usuario</div>
+            <div class="text-900 font-semibold text-lg">{{ usuarioId ?? '-' }}</div>
+          </div>
+        </div>
+        <div class="col-12 md:col-6">
+          <div class="surface-ground p-4 border-round">
+            <div class="text-500 font-medium mb-2">Correo Electrónico</div>
+            <div class="text-900 font-semibold text-lg">{{ email || 'Sesión autenticada' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button
+          pButton
+          pRipple
+          type="button"
+          label="Ir a Empleados"
+          icon="pi pi-users"
+          routerLink="/admin/empleado"
+        ></button>
+        <button
+          pButton
+          pRipple
+          type="button"
+          label="Cerrar Sesión"
+          icon="pi pi-power-off"
+          class="p-button-outlined p-button-danger"
+          (click)="cerrarSesion()"
+        ></button>
+      </div>
+    </div>
+  </div>
 </div>

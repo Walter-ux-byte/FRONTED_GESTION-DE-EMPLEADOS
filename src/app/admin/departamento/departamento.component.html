@@ -1,30 +1,148 @@
-<div class="card">
-    <h1>Categoría</h1>
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-3">
+        <h2 class="m-0 text-900 font-bold">Gestión de Departamentos</h2>
+      </div>
 
-    @if (error) {
-        <p role="alert">{{ error }}</p>
-    } @else {
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>NOMBRE</th>
-                    <th>UBICACIÓN</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (departamento of departamentos; track departamento.id) {
-                    <tr>
-                        <td>{{ departamento.id }}</td>
-                        <td>{{ departamento.nombreDepartamento }}</td>
-                        <td>{{ departamento.ubicacion ?? '-' }}</td>
-                    </tr>
-                } @empty {
-                    <tr>
-                        <td colspan="3">No hay categorías registradas.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+      <p-toolbar styleClass="mb-4">
+        <ng-template pTemplate="left">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Nuevo Departamento"
+            icon="pi pi-plus"
+            class="p-button-success"
+            (click)="openNew()"
+          ></button>
+        </ng-template>
+      </p-toolbar>
+
+      @if (error) {
+        <p class="p-error mb-3" role="alert">{{ error }}</p>
+      }
+
+      <p-table
+        [value]="departamentos"
+        [loading]="loading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} departamentos"
+        [showCurrentPageReport]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 10%">ID</th>
+            <th style="width: 38%">Nombre del Departamento</th>
+            <th style="width: 34%">Ubicación</th>
+            <th style="width: 18%; text-align: center;">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-departamento>
+          <tr>
+            <td>{{ departamento.id }}</td>
+            <td>{{ departamento.nombreDepartamento }}</td>
+            <td>{{ departamento.ubicacion || '-' }}</td>
+            <td style="text-align: center;">
+              <div class="flex justify-content-center gap-2">
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-pencil"
+                  class="p-button-rounded p-button-success"
+                  pTooltip="Editar departamento"
+                  tooltipPosition="top"
+                  (click)="editar(departamento)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-rounded p-button-warning"
+                  pTooltip="Eliminar departamento"
+                  tooltipPosition="top"
+                  (click)="eliminar(departamento)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="text-center p-4">
+              <i class="pi pi-info-circle mr-2 text-primary"></i>
+              No hay departamentos registrados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <p-dialog
+        [(visible)]="dialogVisible"
+        [style]="{ width: '450px' }"
+        [header]="departamentoId === null ? 'Nuevo Departamento' : 'Editar Departamento'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        class="p-fluid"
+      >
+        <form [formGroup]="departamentoForm" class="p-fluid pt-3">
+          <div class="field mb-3">
+            <label for="nombreDepartamento" class="font-bold">Nombre del Departamento *</label>
+            <input
+              id="nombreDepartamento"
+              type="text"
+              pInputText
+              formControlName="nombreDepartamento"
+              placeholder="Ej: Recursos Humanos"
+            />
+            @if (departamentoForm.get('nombreDepartamento')?.invalid && departamentoForm.get('nombreDepartamento')?.touched) {
+              <small class="p-error">El nombre del departamento es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="ubicacion" class="font-bold">Ubicación</label>
+            <input
+              id="ubicacion"
+              type="text"
+              pInputText
+              formControlName="ubicacion"
+              placeholder="Ej: Piso 2 - Bloque A"
+            />
+          </div>
+        </form>
+
+        <ng-template pTemplate="footer">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="cancelar()"
+          ></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            [label]="departamentoId === null ? 'Guardar' : 'Actualizar'"
+            icon="pi pi-check"
+            class="p-button-text"
+            [disabled]="guardando"
+            (click)="guardar()"
+          ></button>
+        </ng-template>
+      </p-dialog>
+    </div>
+  </div>
 </div>

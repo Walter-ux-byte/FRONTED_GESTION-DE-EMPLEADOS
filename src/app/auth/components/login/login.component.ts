@@ -2,13 +2,27 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
+import { InputTextModule } from 'primeng/inputtext';
+import { PasswordModule } from 'primeng/password';
+import { RippleModule } from 'primeng/ripple';
 import { AuthService } from '../../services/auth.service';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    ButtonModule,
+    CheckboxModule,
+    InputTextModule,
+    PasswordModule,
+    RippleModule
+  ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -17,7 +31,6 @@ export class LoginComponent implements OnInit {
   private readonly router = inject(Router);
 
   cargando = false;
-  mostrarModalRecuperar = false;
 
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -25,12 +38,12 @@ export class LoginComponent implements OnInit {
     recuerdame: new FormControl(false)
   });
 
-  forgotForm = new FormGroup({
-    forgotEmail: new FormControl('', [Validators.required, Validators.email])
-  });
-
   ngOnInit(): void {
-    const correoGuardado = localStorage.getItem('remember_email');
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const correoGuardado = window.localStorage.getItem('remember_email');
     if (correoGuardado) {
       this.loginForm.patchValue({
         email: correoGuardado,
@@ -47,8 +60,8 @@ export class LoginComponent implements OnInit {
     return this.loginForm.get('password');
   }
 
-  get forgotEmail() {
-    return this.forgotForm.get('forgotEmail');
+  funIngresar(): void {
+    this.iniciarSesion();
   }
 
   iniciarSesion(): void {
@@ -67,10 +80,12 @@ export class LoginComponent implements OnInit {
         this.cargando = false;
 
         // Gestión de recuérdame
-        if (recuerdame) {
-          localStorage.setItem('remember_email', credenciales.email);
-        } else {
-          localStorage.removeItem('remember_email');
+        if (typeof window !== 'undefined') {
+          if (recuerdame) {
+            window.localStorage.setItem('remember_email', credenciales.email);
+          } else {
+            window.localStorage.removeItem('remember_email');
+          }
         }
 
         // Guardar token JWT si el backend lo retorna
@@ -102,49 +117,4 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  abrirModalRecuperar(): void {
-    this.forgotForm.reset({
-      forgotEmail: this.loginForm.get('email')?.value || ''
-    });
-    this.mostrarModalRecuperar = true;
-  }
-
-  cerrarModalRecuperar(): void {
-    this.mostrarModalRecuperar = false;
-    this.forgotForm.reset();
-  }
-
-  solicitarRecuperacion(): void {
-    if (this.forgotForm.invalid) {
-      this.forgotForm.markAllAsTouched();
-      return;
-    }
-
-    const email = this.forgotForm.get('forgotEmail')?.value?.trim() || '';
-
-    this.cargando = true;
-    this.authService.forgotPassword(email).subscribe({
-      next: () => {
-        this.cargando = false;
-        this.cerrarModalRecuperar();
-        Swal.fire({
-          icon: 'success',
-          title: 'Solicitud enviada',
-          text: 'Si el correo existe en nuestro sistema, recibirás instrucciones para restablecer tu contraseña.',
-          confirmButtonColor: '#4f46e5'
-        });
-      },
-      error: () => {
-        // Por seguridad y experiencia de usuario, mostramos confirmación o mensaje amigable
-        this.cargando = false;
-        this.cerrarModalRecuperar();
-        Swal.fire({
-          icon: 'info',
-          title: 'Solicitud procesada',
-          text: 'Si el correo está registrado, se enviarán las instrucciones correspondientes.',
-          confirmButtonColor: '#4f46e5'
-        });
-      }
-    });
-  }
 }

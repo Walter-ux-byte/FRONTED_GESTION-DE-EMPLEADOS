@@ -27,7 +27,8 @@ export class ProductoService {
   private http = inject(HttpClient);
 
   funListar2() {
-    return this.http.get(`${this.baseUrl}/producto/back`);
+    return this.http.get(`${this.baseUrl}/producto/back`, {
+    });
   }
 
   // Listar todos los productos

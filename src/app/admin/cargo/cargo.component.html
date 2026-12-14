@@ -1,0 +1,168 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card px-6 py-6">
+      <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-3">
+        <h2 class="m-0 text-900 font-bold">Gestión de Cargos</h2>
+      </div>
+
+      <p-toolbar styleClass="mb-4">
+        <ng-template pTemplate="left">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Nuevo Cargo"
+            icon="pi pi-plus"
+            class="p-button-success"
+            (click)="openNew()"
+          ></button>
+        </ng-template>
+      </p-toolbar>
+
+      @if (error) {
+        <p class="p-error mb-3" role="alert">{{ error }}</p>
+      }
+
+      <p-table
+        [value]="cargos"
+        [loading]="loading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} cargos"
+        [showCurrentPageReport]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 10%">ID</th>
+            <th style="width: 30%">Nombre del Cargo</th>
+            <th style="width: 20%">Salario Base</th>
+            <th style="width: 22%">Departamento</th>
+            <th style="width: 18%; text-align: center;">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-cargo>
+          <tr>
+            <td>{{ cargo.id }}</td>
+            <td>{{ cargo.nombreCargo }}</td>
+            <td>{{ cargo.salarioBase | currency:'USD' }}</td>
+            <td>{{ cargo.departamento?.nombreDepartamento || '-' }}</td>
+            <td style="text-align: center;">
+              <div class="flex justify-content-center gap-2">
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-pencil"
+                  class="p-button-rounded p-button-success"
+                  pTooltip="Editar cargo"
+                  tooltipPosition="top"
+                  (click)="editar(cargo)"
+                ></button>
+                <button
+                  pButton
+                  pRipple
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-rounded p-button-warning"
+                  pTooltip="Eliminar cargo"
+                  tooltipPosition="top"
+                  (click)="eliminar(cargo)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center p-4">
+              <i class="pi pi-info-circle mr-2 text-primary"></i>
+              No hay cargos registrados.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <p-dialog
+        [(visible)]="dialogVisible"
+        [style]="{ width: '450px' }"
+        [header]="cargoId === null ? 'Nuevo Cargo' : 'Editar Cargo'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        class="p-fluid"
+      >
+        <form [formGroup]="cargoForm" class="p-fluid pt-3">
+          <div class="field mb-3">
+            <label for="nombreCargo" class="font-bold">Nombre del Cargo *</label>
+            <input
+              id="nombreCargo"
+              type="text"
+              pInputText
+              formControlName="nombreCargo"
+              placeholder="Ej: Analista de Talento Humano"
+            />
+            @if (cargoForm.get('nombreCargo')?.invalid && cargoForm.get('nombreCargo')?.touched) {
+              <small class="p-error">El nombre del cargo es obligatorio.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="salarioBase" class="font-bold">Salario Base (USD) *</label>
+            <input
+              id="salarioBase"
+              type="number"
+              step="0.01"
+              pInputText
+              formControlName="salarioBase"
+              placeholder="0.00"
+            />
+            @if (cargoForm.get('salarioBase')?.invalid && cargoForm.get('salarioBase')?.touched) {
+              <small class="p-error">Ingrese un salario base válido.</small>
+            }
+          </div>
+
+          <div class="field mb-3">
+            <label for="departamentoId" class="font-bold">Departamento</label>
+            <p-dropdown
+              id="departamentoId"
+              [options]="departamentos"
+              formControlName="departamentoId"
+              optionLabel="nombreDepartamento"
+              optionValue="id"
+              [showClear]="true"
+              placeholder="Seleccione un departamento"
+              appendTo="body"
+            ></p-dropdown>
+          </div>
+        </form>
+
+        <ng-template pTemplate="footer">
+          <button
+            pButton
+            pRipple
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            class="p-button-text"
+            (click)="cancelar()"
+          ></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            [label]="cargoId === null ? 'Guardar' : 'Actualizar'"
+            icon="pi pi-check"
+            class="p-button-text"
+            [disabled]="guardando"
+            (click)="guardar()"
+          ></button>
+        </ng-template>
+      </p-dialog>
+    </div>
+  </div>
+</div>
