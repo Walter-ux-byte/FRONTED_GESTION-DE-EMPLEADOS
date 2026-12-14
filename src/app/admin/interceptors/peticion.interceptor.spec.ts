@@ -34,7 +34,7 @@ describe('peticionInterceptor', () => {
   });
 
   it('should attach Accept and Bearer token from localStorage', () => {
-    localStorage.setItem('acces_token', 'dynamic-jwt-token');
+    localStorage.setItem('access_token', 'dynamic-jwt-token');
 
     http.get('http://localhost:3000/persona').subscribe();
 
@@ -44,8 +44,17 @@ describe('peticionInterceptor', () => {
     req.flush([]);
   });
 
+  it('should not attach Authorization header when no token exists', () => {
+    http.post('http://localhost:3000/auth/login', {}).subscribe();
+
+    const req = httpTestingController.expectOne('http://localhost:3000/auth/login');
+    expect(req.request.headers.get('Accept')).toBe('application/json');
+    expect(req.request.headers.has('Authorization')).toBeFalse();
+    req.flush({});
+  });
+
   it('should clear token and redirect to auth/login on 401 for protected routes', () => {
-    localStorage.setItem('acces_token', 'expired-token');
+    localStorage.setItem('access_token', 'expired-token');
 
     http.get('http://localhost:3000/persona').subscribe({
       error: () => {}
@@ -54,7 +63,7 @@ describe('peticionInterceptor', () => {
     const req = httpTestingController.expectOne('http://localhost:3000/persona');
     req.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(localStorage.getItem('acces_token')).toBeNull();
+    expect(localStorage.getItem('access_token')).toBeNull();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['auth/login']);
   });
 
@@ -70,7 +79,7 @@ describe('peticionInterceptor', () => {
   });
 
   it('should not clear token or redirect on non-401 errors', () => {
-    localStorage.setItem('acces_token', 'valid-token');
+    localStorage.setItem('access_token', 'valid-token');
 
     http.get('http://localhost:3000/persona').subscribe({
       error: () => {}
@@ -79,7 +88,7 @@ describe('peticionInterceptor', () => {
     const req = httpTestingController.expectOne('http://localhost:3000/persona');
     req.flush({ message: 'Server error' }, { status: 500, statusText: 'Internal Server Error' });
 
-    expect(localStorage.getItem('acces_token')).toBe('valid-token');
+    expect(localStorage.getItem('access_token')).toBe('valid-token');
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
 });

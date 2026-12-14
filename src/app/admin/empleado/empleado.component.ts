@@ -33,7 +33,7 @@ export class EmpleadoComponent {
 
   // Modal de subida de imagen
   visible = false;
-  empleado_id: number | null = null;
+  persona_id: number = -1;
   empleadoSeleccionado: Persona | null = null;
   subiendoImagen = false;
 
@@ -87,10 +87,11 @@ export class EmpleadoComponent {
     if (imagen.startsWith('http://') || imagen.startsWith('https://') || imagen.startsWith('assets/')) {
       return imagen;
     }
-    if (imagen.startsWith('uploads/')) {
-      return `${this.baseUrl}/${imagen}`;
+    if (imagen.startsWith('uploads/empleados/')) {
+      const fileName = imagen.replace('uploads/empleados/', '');
+      return `${this.baseUrl}/persona/file/${encodeURIComponent(fileName)}`;
     }
-    return `${this.baseUrl}/uploads/empleados/${imagen}`;
+    return `${this.baseUrl}/persona/file/${encodeURIComponent(imagen)}`;
   }
 
   onImageError(event: Event): void {
@@ -200,14 +201,14 @@ export class EmpleadoComponent {
     if (id === undefined) {
       return;
     }
-    this.empleado_id = id;
+    this.persona_id = id;
     this.empleadoSeleccionado = this.empleados.find((e) => e.id === id) ?? null;
     this.visible = true;
   }
 
   subirImagen(event: any): void {
     const file = event?.files?.[0];
-    if (!file || this.empleado_id === null || this.subiendoImagen) {
+    if (!file || this.persona_id <= 0 || this.subiendoImagen) {
       return;
     }
 
@@ -215,11 +216,12 @@ export class EmpleadoComponent {
     formData.append('imagen', file);
 
     this.subiendoImagen = true;
-    this.personaService.actualizarImagen(formData, this.empleado_id).subscribe({
+    this.personaService.actualizarImagen(formData, this.persona_id).subscribe({
       next: () => {
         this.subiendoImagen = false;
         this.fileUpload?.clear();
         this.visible = false;
+        this.persona_id = -1;
         this.listar(this.currentPage, this.rows);
         Swal.fire({
           icon: 'success',
@@ -229,13 +231,14 @@ export class EmpleadoComponent {
           showConfirmButton: false
         });
       },
-      error: (error: unknown) => {
+      error: (error: any) => {
         console.error('Error al subir imagen del empleado:', error);
         this.subiendoImagen = false;
+        const mensaje = error?.error?.message || 'No se pudo actualizar la foto del empleado.';
         Swal.fire({
           icon: 'error',
           title: 'Error al subir imagen',
-          text: 'No se pudo actualizar la foto del empleado.'
+          text: Array.isArray(mensaje) ? mensaje.join(', ') : mensaje
         });
       }
     });

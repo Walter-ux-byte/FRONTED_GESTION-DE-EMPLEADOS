@@ -59,7 +59,7 @@ export class AuthService {
     }
 
     this.cerrarSesion();
-    window.localStorage.setItem('acces_token', token);
+    window.localStorage.setItem('access_token', token);
   }
 
   obtenerToken(): string | null {
@@ -67,8 +67,8 @@ export class AuthService {
       return null;
     }
 
-    return window.localStorage.getItem('acces_token')
-      || window.sessionStorage.getItem('acces_token');
+    return window.localStorage.getItem('access_token')
+      || window.sessionStorage.getItem('access_token');
   }
 
   cerrarSesion(): void {
@@ -76,6 +76,8 @@ export class AuthService {
       return;
     }
 
+    window.localStorage.removeItem('access_token');
+    window.sessionStorage.removeItem('access_token');
     window.localStorage.removeItem('acces_token');
     window.sessionStorage.removeItem('acces_token');
   }

@@ -9,8 +9,7 @@ export class peticionInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, handler: HttpHandler): Observable<HttpEvent<any>> {
     const token = typeof window !== 'undefined'
-      ? window.localStorage.getItem('acces_token')
-        || window.sessionStorage.getItem('acces_token')
+      ? window.localStorage.getItem('access_token')
       : null;
 
     let peticion = req.clone({
@@ -41,6 +40,8 @@ export class peticionInterceptor implements HttpInterceptor {
           }
 
           if (typeof window !== 'undefined') {
+            window.localStorage.removeItem('access_token');
+            window.sessionStorage.removeItem('access_token');
             window.localStorage.removeItem('acces_token');
             window.sessionStorage.removeItem('acces_token');
           }

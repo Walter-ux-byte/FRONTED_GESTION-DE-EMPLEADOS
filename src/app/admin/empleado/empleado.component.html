@@ -205,9 +205,9 @@
               <strong>Empleado:</strong> {{ empleadoSeleccionado.nombres }} {{ empleadoSeleccionado.apellidos }}
             </p>
           </div>
-        } @else if (empleado_id !== null) {
+        } @else if (persona_id > 0) {
           <div class="mb-3">
-            <p class="m-0 text-700"><strong>Empleado ID:</strong> {{ empleado_id }}</p>
+            <p class="m-0 text-700"><strong>Empleado ID:</strong> {{ persona_id }}</p>
           </div>
         }
 
@@ -216,8 +216,8 @@
           [customUpload]="true"
           (uploadHandler)="subirImagen($event)"
           [multiple]="false"
-          accept="image/*"
-          [maxFileSize]="5000000"
+          accept="image/png, image/jpeg, image/jpg"
+          [maxFileSize]="4194304"
           chooseLabel="Seleccionar imagen"
           uploadLabel="Subir"
           cancelLabel="Cancelar"
